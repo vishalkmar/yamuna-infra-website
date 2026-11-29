@@ -9,61 +9,96 @@ import SosAlertWatcher from '../components/SosAlertWatcher';
 import ChatAlertWatcher, { useChatUnread } from '../components/ChatAlertWatcher';
 import LiveBell from '../components/LiveBell';
 
-// Sidebar nav — mirrors ADMIN_PORTAL_DOCUMENTATION.pdf. `roles` (optional)
-// restricts visibility; absent = visible to all admin roles.
-export const MODULES = [
-  { path: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { path: '/users', label: 'Users & Residents', icon: '👥' },
-  { path: '/agents/dashboard', label: 'AMS Overview', icon: '📊' },
-  { path: '/agents', label: 'Agents (CRM)', icon: '🤝' },
-  { path: '/agents/inventory', label: 'Inventory', icon: '🏢' },
-  { path: '/agents/leads', label: 'Leads / CRM', icon: '📇' },
-  { path: '/agents/pipeline', label: 'Pipeline', icon: '📊' },
-  { path: '/agents/visits', label: 'Site Visits', icon: '📅' },
-  { path: '/agents/bookings', label: 'Agent Bookings', icon: '🧾' },
-  { path: '/agents/commission', label: 'Commission', icon: '💰', roles: ['superadmin', 'manager'] },
-  { path: '/agents/payouts', label: 'Payouts', icon: '🏦', roles: ['superadmin', 'manager'] },
-  { path: '/agents/targets', label: 'Targets', icon: '🎯', roles: ['superadmin', 'manager'] },
-  { path: '/agents/leaderboard', label: 'Leaderboard', icon: '🏆' },
-  { path: '/agents/analytics', label: 'Agent Analytics', icon: '📈', roles: ['superadmin', 'manager'] },
-  { path: '/agents/notify', label: 'Agent Broadcasts', icon: '📣' },
-  { path: '/agents/collateral', label: 'Collateral', icon: '📁' },
-  { path: '/agents/training', label: 'Training', icon: '🎓' },
-  { path: '/agents/news', label: 'Agent News', icon: '📰' },
-  { path: '/agents/support', label: 'Agent Support', icon: '🎫' },
-  { path: '/agents/templates', label: 'Msg Templates', icon: '💬' },
-  { path: '/agents/bi', label: 'BI Dashboard', icon: '📉', roles: ['superadmin', 'manager'] },
-  { path: '/agents/settings', label: 'AMS Settings', icon: '⚙️', roles: ['superadmin', 'manager'] },
-  { path: '/construction', label: 'Construction System', icon: '🏗️' },
-  { path: '/payment-plan/dashboard', match: '/payment-plan', label: 'Payments & Transactions', icon: '💳' },
-  { path: '/payment-plan/bookings', label: 'Property Bookings', icon: '🏘️' },
-  { path: '/sos', label: 'SOS & Emergency', icon: '🆘' },
-  { path: '/dockets', label: 'Booking Dockets', icon: '📘' },
-  { path: '/site', label: 'Site Overview', icon: '🗺️' },
-  { path: '/services/dashboard', match: '/services', label: 'Services & Providers', icon: '🛎️' },
-  { path: '/food/dashboard', match: '/food', label: 'Food Ordering', icon: '🍽️' },
-  { path: '/healthcare/dashboard', match: '/healthcare', label: 'Doctors & Healthcare', icon: '🩺' },
-  { path: '/mobility/dashboard', match: '/mobility', label: 'Mobility Aids', icon: '🦽' },
-  { path: '/wellness/dashboard', match: '/wellness', label: 'Wellness & Spiritual', icon: '🧘' },
-  { path: '/temples/dashboard', match: '/temples', label: 'Temple Directory', icon: '🛕' },
-  { path: '/transport/dashboard', match: '/transport', label: 'Transport (Cabs)', icon: '🚕' },
-  { path: '/amenities/dashboard', match: '/amenities', label: 'Amenities & Clubhouse', icon: '🎯' },
-  { path: '/community', label: 'Community & Visitors', icon: '📢' },
-  { path: '/rewards', label: 'Rewards & Projects', icon: '🎁' },
-  { path: '/support-chat', label: 'Support Chat', icon: '💬', badge: 'chat' },
-  { path: '/communications', label: 'Communications & Vouchers', icon: '📨' },
-  { path: '/notifications', label: 'Broadcast Notifications', icon: '🔔' },
-  { path: '/ai', label: 'AI Concierge (RAG)', icon: '🤖' },
-  { path: '/media', label: 'Media Library', icon: '🖼️' },
-  { path: '/settings', label: 'App Settings', icon: '⚙️' },
-  { path: '/audit', label: 'Audit & Admins', icon: '🛡️', roles: ['superadmin'] },
+// Sidebar — most important modules first (in this order), then the
+// Services group, then everything else. Groups open as a dropdown and stay
+// open while one of their pages is active. `roles` (optional) restricts
+// visibility; absent = visible to all admin roles.
+const L = (path, label, icon, extra = {}) => ({ path, label, icon, ...extra });
+export const NAV = [
+  L('/dashboard', 'Dashboard', '📊'),
+  L('/users', 'Users & Residents', '👥'),
+  L('/payment-plan/bookings', 'Property & Bookings', '🏘️'),
+  L('/payment-plan/dashboard', 'Payments & Transactions', '💳', { match: '/payment-plan' }),
+  L('/dockets', 'Booking Dockets', '📘'),
+  L('/site', 'Site Overview', '🗺️'),
+  L('/support-chat', 'Chat Support', '💬', { badge: 'chat' }),
+  L('/ai', 'AI & RAG System', '🤖'),
+  { group: 'broadcast', label: 'Broadcast & Notifications', icon: '📣', children: [
+    L('/notifications', 'Broadcast Notifications', '🔔'),
+    L('/communications', 'Communications & Vouchers', '📨'),
+  ] },
+  { group: 'services', label: 'Services', icon: '🛎️', children: [
+    L('/services/dashboard', 'Services & Providers', '🧹', { match: '/services' }),
+    L('/food/dashboard', 'Food Ordering', '🍽️', { match: '/food' }),
+    L('/healthcare/dashboard', 'Doctors & Healthcare', '🩺', { match: '/healthcare' }),
+    L('/mobility/dashboard', 'Mobility Aids', '🦽', { match: '/mobility' }),
+    L('/wellness/dashboard', 'Wellness & Spiritual', '🧘', { match: '/wellness' }),
+    L('/temples/dashboard', 'Temple Directory', '🛕', { match: '/temples' }),
+    L('/transport/dashboard', 'Transport (Cabs)', '🚕', { match: '/transport' }),
+    L('/amenities/dashboard', 'Amenities & Clubhouse', '🎯', { match: '/amenities' }),
+    L('/community', 'Community & Visitors', '📢'),
+    L('/rewards', 'Rewards & Projects', '🎁'),
+  ] },
+  { divider: 'More' },
+  L('/construction', 'Construction System', '🏗️'),
+  L('/sos', 'SOS & Emergency', '🆘'),
+  L('/agents/inventory', 'Inventory', '🏢'),
+  { group: 'ams', label: 'Agents (AMS)', icon: '🤝', children: [
+    L('/agents/dashboard', 'AMS Overview', '📊'),
+    L('/agents', 'Agents (CRM)', '🤝'),
+    L('/agents/leads', 'Leads / CRM', '📇'),
+    L('/agents/pipeline', 'Pipeline', '🧭'),
+    L('/agents/visits', 'Site Visits', '📅'),
+    L('/agents/bookings', 'Agent Bookings', '🧾'),
+    L('/agents/commission', 'Commission', '💰', { roles: ['superadmin', 'manager'] }),
+    L('/agents/payouts', 'Payouts', '🏦', { roles: ['superadmin', 'manager'] }),
+    L('/agents/targets', 'Targets', '🎯', { roles: ['superadmin', 'manager'] }),
+    L('/agents/leaderboard', 'Leaderboard', '🏆'),
+    L('/agents/analytics', 'Agent Analytics', '📈', { roles: ['superadmin', 'manager'] }),
+    L('/agents/notify', 'Agent Broadcasts', '📣'),
+    L('/agents/collateral', 'Collateral', '📁'),
+    L('/agents/training', 'Training', '🎓'),
+    L('/agents/news', 'Agent News', '📰'),
+    L('/agents/support', 'Agent Support', '🎫'),
+    L('/agents/templates', 'Msg Templates', '💬'),
+    L('/agents/bi', 'BI Dashboard', '📉', { roles: ['superadmin', 'manager'] }),
+    L('/agents/settings', 'AMS Settings', '⚙️', { roles: ['superadmin', 'manager'] }),
+  ] },
+  L('/media', 'Media Library', '🖼️'),
+  L('/settings', 'App Settings', '⚙️'),
+  L('/audit', 'Audit & Admins', '🛡️', { roles: ['superadmin'] }),
 ];
+// Flat list of every page (used for placeholder routes in App.jsx).
+export const MODULES = NAV.flatMap(n => (n.children ? n.children : n.path ? [n] : []));
+
+const allowed = role => m => !m.roles || m.roles.includes(role);
 
 function Sidebar({ role }) {
   const chatUnread = useChatUnread();
-  const items = MODULES.filter(m => !m.roles || m.roles.includes(role));
   const { pathname } = useLocation();
   const currentModule = moduleOf(pathname);
+  const can = allowed(role);
+  const links = MODULES.filter(can);
+  const isActive = m => (m.match
+    ? currentModule === m.match && !links.some(o => o !== m && o.path === pathname)
+    : pathname === m.path || (m.path !== '/agents' && pathname.startsWith(`${m.path}/`)));
+  const [open, setOpen] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('nav_open') || '{}'); } catch (_) { return {}; }
+  });
+  const toggle = g => setOpen(o => { const n = { ...o, [g]: !o[g] }; localStorage.setItem('nav_open', JSON.stringify(n)); return n; });
+
+  const Item = ({ m, child }) => (
+    <NavLink
+      to={m.path}
+      className={() => `flex items-center gap-3 ${child ? 'pl-9 pr-3 py-2 text-[13px]' : 'px-3 py-2.5 text-sm'} rounded-lg mb-0.5 transition ${
+        isActive(m) ? 'bg-brand-primary text-white font-semibold shadow-sm' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
+    >
+      <span className="w-5 text-center shrink-0">{m.icon}</span>
+      <span className="flex-1 truncate">{m.label}</span>
+      {m.badge === 'chat' && chatUnread > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold grid place-items-center">{chatUnread}</span>}
+    </NavLink>
+  );
+
   return (
     <aside className="w-64 shrink-0 bg-brand-dark text-slate-200 h-screen sticky top-0 overflow-y-auto">
       <div className="px-5 py-5 border-b border-white/10 flex items-center gap-3">
@@ -73,22 +108,26 @@ function Sidebar({ role }) {
           <div className="text-xs text-slate-400">Admin Portal</div>
         </div>
       </div>
-      <nav className="p-2">
-        {items.map(m => (
-          <NavLink
-            key={m.path}
-            to={m.path}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm mb-1 transition ${
-                (m.match ? currentModule === m.match && !items.some(o => o !== m && o.path === pathname) : isActive) ? 'bg-brand-primary text-white font-semibold' : 'hover:bg-white/5'
-              }`
-            }
-          >
-            <span>{m.icon}</span>
-            <span className="flex-1">{m.label}</span>
-            {m.badge === 'chat' && chatUnread > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-bold grid place-items-center">{chatUnread}</span>}
-          </NavLink>
-        ))}
+      <nav className="p-2 pb-8">
+        {NAV.map((n, i) => {
+          if (n.divider) return <div key={`d${i}`} className="mt-4 mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">{n.divider}</div>;
+          if (!n.children) return can(n) ? <Item key={n.path} m={n} /> : null;
+          const kids = n.children.filter(can);
+          if (!kids.length) return null;
+          const activeKid = kids.some(isActive);
+          const expanded = open[n.group] ?? activeKid;
+          return (
+            <div key={n.group} className="mb-0.5">
+              <button type="button" onClick={() => toggle(n.group)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition ${activeKid ? 'text-white font-semibold bg-white/5' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}>
+                <span className="w-5 text-center shrink-0">{n.icon}</span>
+                <span className="flex-1 text-left truncate">{n.label}</span>
+                <span className={`text-[10px] text-slate-400 transition-transform ${expanded ? 'rotate-90' : ''}`}>▶</span>
+              </button>
+              {expanded && <div className="mt-0.5">{kids.map(m => <Item key={m.path} m={m} child />)}</div>}
+            </div>
+          );
+        })}
       </nav>
     </aside>
   );
