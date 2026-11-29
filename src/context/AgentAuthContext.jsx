@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import agentApi from '../lib/agentApi';
+import { setSession, clearSession } from '../lib/session';
 
 // Holds the logged-in agent + login/logout. Mirrors AuthContext (admin) but for
 // the agent auth domain (own token + /agent/auth/* endpoints). On mount, if a
@@ -11,13 +12,12 @@ export function AgentAuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const loadMe = useCallback(async () => {
-    const token = localStorage.getItem('agent_token');
-    if (!token) { setAgent(null); setLoading(false); return; }
     try {
       const { data } = await agentApi.get('/agent/auth/me');
+      setSession('agent', { csrfToken: data.data.csrfToken });
       setAgent(data.data);
     } catch {
-      localStorage.removeItem('agent_token');
+      clearSession('agent');
       setAgent(null);
     } finally {
       setLoading(false);
@@ -34,14 +34,15 @@ export function AgentAuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const { data } = await agentApi.post('/agent/auth/login', { email, password });
-    localStorage.setItem('agent_token', data.data.token);
+    setSession('agent', { token: data.data.token, csrfToken: data.data.csrfToken });
     // login returns a slim agent; pull the full profile for the layout/menu.
     await loadMe();
     return data.data.agent;
   }, [loadMe]);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('agent_token');
+  const logout = useCallback(async () => {
+    try { await agentApi.post('/agent/auth/logout'); } catch (_) { /* already gone */ }
+    clearSession('agent');
     setAgent(null);
   }, []);
 

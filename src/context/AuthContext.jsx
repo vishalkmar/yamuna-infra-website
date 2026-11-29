@@ -1,8 +1,11 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../lib/api';
+import { setSession, clearSession } from '../lib/session';
 
-// Holds the logged-in admin + login/logout. On mount, if a token exists it
-// validates it via /admin/auth/me so a refresh keeps the session.
+// Holds the logged-in admin. Sign-in is two steps:
+//   login(email, password)  → { method: 'email' | 'totp', challenge }
+//   verify(challenge, code) → session (httpOnly cookie + in-memory token)
+// On mount /admin/auth/me restores the session from the cookie, if any.
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -10,13 +13,12 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const loadMe = useCallback(async () => {
-    const token = localStorage.getItem('admin_token');
-    if (!token) { setAdmin(null); setLoading(false); return; }
     try {
       const { data } = await api.get('/admin/auth/me');
+      setSession('admin', { csrfToken: data.data.csrfToken });
       setAdmin(data.data);
     } catch {
-      localStorage.removeItem('admin_token');
+      clearSession('admin');
       setAdmin(null);
     } finally {
       setLoading(false);
@@ -32,20 +34,33 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('admin-unauthorized', onUnauth);
   }, []);
 
+  // Step 1: password. Returns which second factor the server wants.
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/admin/auth/login', { email, password });
-    localStorage.setItem('admin_token', data.data.token);
-    setAdmin(data.data.admin);
-    return data.data.admin;
+    return data.data; // { mfaRequired, method, challenge }
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem('admin_token');
+  // Step 2: the emailed code or the authenticator-app code.
+  const verify = useCallback(async (challenge, code, method) => {
+    const { data } = await api.post('/admin/auth/verify', { challenge, code, ...(method ? { method } : {}) });
+    setSession('admin', { token: data.data.token, csrfToken: data.data.csrfToken });
+    await loadMe();
+    return data.data.admin;
+  }, [loadMe]);
+
+  const sendEmailCode = useCallback(async challenge => {
+    await api.post('/admin/auth/login/email-code', { challenge });
+  }, []);
+
+  // Logout ends the session on the server too (the token stops working everywhere).
+  const logout = useCallback(async () => {
+    try { await api.post('/admin/auth/logout'); } catch (_) { /* already gone */ }
+    clearSession('admin');
     setAdmin(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout, refresh: loadMe }}>
+    <AuthContext.Provider value={{ admin, loading, login, verify, sendEmailCode, logout, refresh: loadMe }}>
       {children}
     </AuthContext.Provider>
   );

@@ -166,7 +166,7 @@ Frontend:
   change-password modal). `App.jsx` rewired: `/login` + protected nested routes.
 
 ### 🔑 Default admin login (change after first use)
-`admin@yamunainfra.com` / `Admin@123` · role `superadmin`.
+(Credentials removed from the repo — ask the superadmin. The seeded password must be changed in production.)
 
 ### A3 — Users & Residents ✅ (verified vs live DB)
 Real DB has **no `family_members`/`kyc` tables** (those were mock-only in the app);

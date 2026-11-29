@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api, { apiError } from '../../lib/api';
 import { useToast } from '../../components/Toast';
 import { onSocket, onStatus, isConnected, ensureLive } from '../../lib/live';
+import { safeHref } from '../../lib/safeHref';
 
 // WhatsApp-Web style support inbox: conversations on the left, the chat on
 // the right. Live over the socket; ticks ✓ sent · ✓✓ delivered · blue ✓✓ read.
@@ -209,7 +210,7 @@ export default function SupportChat() {
                 <div className={`max-w-[65%] rounded-2xl px-3 pt-1.5 pb-1 shadow-sm ${r.sender === 'admin' ? 'bg-[#DCF3E4] rounded-tr-md' : 'bg-white rounded-tl-md'}`}>
                   {r.sender === 'admin' && r.adminName && <div className="text-[11px] font-bold text-emerald-700">{r.adminName}</div>}
                   {(r.attachments || []).map((a, i) => (isImg(a) ? (
-                    <a key={i} href={a.url} target="_blank" rel="noreferrer"><img src={a.url} alt={a.name} className="rounded-lg max-h-64 my-1" /></a>
+                    <a key={i} href={safeHref(a.url)} target="_blank" rel="noreferrer"><img src={a.url} alt={a.name} className="rounded-lg max-h-64 my-1" /></a>
                   ) : isVid(a) ? (
                     <video key={i} src={a.url} controls className="rounded-lg max-h-64 my-1" />
                   ) : (

@@ -13,6 +13,7 @@ import { inr, shortDate, exportCsv, daysBetween } from '../../lib/dash';
 import CommsLog from '../comms/CommsLog';
 import ResidentActions, { ResidentAudit } from './ResidentActions';
 import { AppPayments } from '../comms/Communications';
+import { safeHref } from '../../lib/safeHref';
 
 function Card({ title, children, action }) {
   return (
@@ -486,7 +487,7 @@ export default function UserDetail() {
                     <div className="font-medium text-slate-800">📄 {d.title}</div>
                     <div className="text-xs text-slate-400">{d.kind === 'booking_docket' ? 'Booking docket' : d.kind} · uploaded {fmtDateTime(d.createdAt)}</div>
                   </div>
-                  <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
+                  <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
                 </li>
               ))}
             </ul>

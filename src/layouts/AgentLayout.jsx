@@ -70,11 +70,12 @@ function ChangePasswordModal({ open, onClose }) {
 
   async function submit() {
     if (newPassword !== confirm) { toast.error('New passwords do not match'); return; }
-    if (newPassword.length < 8) { toast.error('New password must be at least 8 characters'); return; }
+    if (newPassword.length < 10) { toast.error('New password must be at least 10 characters'); return; }
     setBusy(true);
     try {
       await agentApi.post('/agent/auth/change-password', { currentPassword, newPassword });
-      toast.success('Password changed');
+      toast.success('Password changed — please sign in again');
+      window.dispatchEvent(new Event('agent-unauthorized'));
       setCurrent(''); setNew(''); setConfirm('');
       onClose();
     } catch (e) {
@@ -89,7 +90,7 @@ function ChangePasswordModal({ open, onClose }) {
       <Field label="Current password" required>
         <input type="password" className={inputClass} value={currentPassword} onChange={e => setCurrent(e.target.value)} />
       </Field>
-      <Field label="New password" hint="At least 8 characters" required>
+      <Field label="New password" hint="At least 10 characters" required>
         <input type="password" className={inputClass} value={newPassword} onChange={e => setNew(e.target.value)} />
       </Field>
       <Field label="Confirm new password" required>

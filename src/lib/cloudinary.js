@@ -26,13 +26,14 @@ function mapResult(d) {
 }
 
 async function signedUpload(file) {
-  const { data } = await api.get('/admin/media/sign');
+  const { data } = await api.get('/admin/media/sign', { params: { kind: 'image' } });
   const s = data.data; // { cloudName, apiKey, timestamp, signature, folder }
   const form = new FormData();
   form.append('file', file);
   form.append('api_key', s.apiKey);
   form.append('timestamp', s.timestamp);
   form.append('signature', s.signature);
+  if (s.allowedFormats) form.append('allowed_formats', s.allowedFormats);
   if (s.folder) form.append('folder', s.folder);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, { method: 'POST', body: form });
   const body = await res.json();
@@ -71,13 +72,14 @@ export async function importImageByUrl(url) {
 // not subject to the image-PDF delivery restriction, so the file opens/downloads
 // directly. Same signed params (resource_type is in the URL, not the signature).
 export async function uploadFile(file) {
-  const { data } = await api.get('/admin/media/sign');
+  const { data } = await api.get('/admin/media/sign', { params: { kind: 'raw' } });
   const s = data.data;
   const form = new FormData();
   form.append('file', file);
   form.append('api_key', s.apiKey);
   form.append('timestamp', s.timestamp);
   form.append('signature', s.signature);
+  if (s.allowedFormats) form.append('allowed_formats', s.allowedFormats);
   if (s.folder) form.append('folder', s.folder);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/raw/upload`, { method: 'POST', body: form });
   const body = await res.json();
@@ -87,13 +89,14 @@ export async function uploadFile(file) {
 
 // Upload a video (mp4/mov/webm…) — same signed params, /video/upload endpoint.
 export async function uploadVideo(file) {
-  const { data } = await api.get('/admin/media/sign');
+  const { data } = await api.get('/admin/media/sign', { params: { kind: 'video' } });
   const s = data.data;
   const form = new FormData();
   form.append('file', file);
   form.append('api_key', s.apiKey);
   form.append('timestamp', s.timestamp);
   form.append('signature', s.signature);
+  if (s.allowedFormats) form.append('allowed_formats', s.allowedFormats);
   if (s.folder) form.append('folder', s.folder);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/video/upload`, { method: 'POST', body: form });
   const body = await res.json();

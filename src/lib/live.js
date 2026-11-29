@@ -1,4 +1,7 @@
-// Live office activity over the API WebSocket (/ws?admin=<token>).
+// Live office activity over the API WebSocket (/ws?admin=<60-second ticket>).
+// The ticket comes from /admin/auth/ws-ticket, so the session itself never
+// appears in a URL.
+import api from './api';
 // One shared connection; components subscribe with onActivity(fn).
 const listeners = new Set();
 const typed = new Map(); // type -> Set<fn>
@@ -12,16 +15,23 @@ export const isConnected = () => connected;
 export function onStatus(fn) { statusSubs.add(fn); fn(connected); return () => statusSubs.delete(fn); }
 export function ensureLive() { if (!ws) { retry = 0; connect(); } }
 
-function wsUrl(token) {
+function wsUrl(ticket) {
   const base = import.meta.env.VITE_API_BASE_URL || '/api';
   const abs = /^https?:/.test(base) ? base : `${window.location.origin}${base}`;
-  return `${abs.replace(/\/api\/?$/, '').replace(/^http/, 'ws')}/ws?admin=${encodeURIComponent(token)}`;
+  return `${abs.replace(/\/api\/?$/, '').replace(/^http/, 'ws')}/ws?admin=${encodeURIComponent(ticket)}`;
 }
 
-function connect() {
-  const token = localStorage.getItem('admin_token');
-  if (!token || ws) return;
-  try { ws = new WebSocket(wsUrl(token)); } catch (_) { ws = null; return; }
+let connecting = false;
+let signedOut = false;
+window.addEventListener('admin-unauthorized', () => { signedOut = true; if (ws) { try { ws.close(); } catch (_) { /* noop */ } } });
+async function connect() {
+  if (ws || connecting) return;
+  connecting = true;
+  let ticket;
+  try { ticket = (await api.get('/admin/auth/ws-ticket')).data.data.ticket; signedOut = false; } catch (_) { connecting = false; return; }
+  connecting = false;
+  if (ws) return;
+  try { ws = new WebSocket(wsUrl(ticket)); } catch (_) { ws = null; return; }
   ws.onopen = () => {
     retry = 0; setConnected(true);
     const sock = ws;
@@ -35,7 +45,7 @@ function connect() {
   ws.onclose = () => {
     ws = null;
     setConnected(false);
-    if ((!listeners.size && !typed.size) || !localStorage.getItem('admin_token')) return;
+    if ((!listeners.size && !typed.size) || signedOut) return;
     retry = Math.min(retry + 1, 4);
     clearTimeout(timer);
     timer = setTimeout(connect, Math.min(15000, 1000 * 2 ** retry));

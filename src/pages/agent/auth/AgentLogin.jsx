@@ -42,7 +42,7 @@ export default function AgentLogin() {
         <form onSubmit={onSubmit} className="space-y-4">
           <label className="block">
             <span className="block text-sm font-medium text-slate-700 mb-1">Email</span>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus className={inputCls} placeholder="agent@yamunainfra.com" />
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoFocus className={inputCls} placeholder="you@company.com" />
           </label>
           <label className="block">
             <span className="block text-sm font-medium text-slate-700 mb-1">Password</span>

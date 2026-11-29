@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Field, inputClass } from './FormModal';
 import ImageUploader from './ImageUploader';
 import { fmtDate } from '../lib/format';
+import { safeHref } from '../lib/safeHref';
 
 const DOC_TYPES = [
   { value: 'agreement', label: 'Agreement' },
@@ -49,7 +50,7 @@ export default function BookingDocsModal({ open, title = 'Booking documents', do
                   <div className="text-sm font-medium text-slate-800 truncate">{typeLabel(d.docType)}{d.label ? ` — ${d.label}` : ''}</div>
                   <div className="text-xs text-slate-400">{fmtDate(d.createdAt)} · {d.byName || d.byType}</div>
                 </div>
-                <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
+                <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
                 <button onClick={() => onDelete(d)} className="text-rose-600 text-xs font-semibold hover:underline shrink-0">Delete</button>
               </div>
             ))}

@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react';
 // share one backend + database.
 export default defineConfig({
   plugins: [react()],
+  // Never ship source maps (they would expose the original source code).
+  build: { sourcemap: false },
   server: {
     port: 5173,
     proxy: {

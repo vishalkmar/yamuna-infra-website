@@ -8,6 +8,8 @@ import FormModal, { Field, inputClass } from '../components/FormModal';
 import SosAlertWatcher from '../components/SosAlertWatcher';
 import ChatAlertWatcher, { useChatUnread } from '../components/ChatAlertWatcher';
 import LiveBell from '../components/LiveBell';
+import TwoStepModal from '../components/TwoStepModal';
+import { setSession } from '../lib/session';
 
 // Sidebar — most important modules first (in this order), then the
 // Services group, then everything else. Groups open as a dropdown and stay
@@ -142,11 +144,13 @@ function ChangePasswordModal({ open, onClose }) {
 
   async function submit() {
     if (newPassword !== confirm) { toast.error('New passwords do not match'); return; }
-    if (newPassword.length < 8) { toast.error('New password must be at least 8 characters'); return; }
+    if (newPassword.length < 10) { toast.error('New password must be at least 10 characters'); return; }
     setBusy(true);
     try {
-      await api.post('/admin/auth/change-password', { currentPassword, newPassword });
-      toast.success('Password changed');
+      const { data } = await api.post('/admin/auth/change-password', { currentPassword, newPassword });
+      // The old session ended; the response carries the new one.
+      setSession('admin', { token: data.data.token, csrfToken: data.data.csrfToken });
+      toast.success('Password changed — other devices were signed out');
       setCurrent(''); setNew(''); setConfirm('');
       onClose();
     } catch (e) {
@@ -161,7 +165,7 @@ function ChangePasswordModal({ open, onClose }) {
       <Field label="Current password" required>
         <input type="password" className={inputClass} value={currentPassword} onChange={e => setCurrent(e.target.value)} />
       </Field>
-      <Field label="New password" hint="At least 8 characters" required>
+      <Field label="New password" hint="At least 10 characters" required>
         <input type="password" className={inputClass} value={newPassword} onChange={e => setNew(e.target.value)} />
       </Field>
       <Field label="Confirm new password" required>
@@ -172,8 +176,10 @@ function ChangePasswordModal({ open, onClose }) {
 }
 
 function Topbar({ admin, onLogout }) {
+  const { refresh } = useAuth();
   const [menu, setMenu] = useState(false);
   const [pwd, setPwd] = useState(false);
+  const [mfa, setMfa] = useState(false);
   const initial = (admin?.name || admin?.email || 'A').charAt(0).toUpperCase();
   return (
     <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-20">
@@ -195,6 +201,7 @@ function Topbar({ admin, onLogout }) {
                 <div className="text-slate-400 truncate">{admin?.email}</div>
               </div>
               <button onClick={() => { setMenu(false); setPwd(true); }} className="w-full text-left px-4 py-2 hover:bg-slate-50">🔑 Change password</button>
+              <button onClick={() => { setMenu(false); setMfa(true); }} className="w-full text-left px-4 py-2 hover:bg-slate-50">🔐 Two-step verification</button>
               <button onClick={onLogout} className="w-full text-left px-4 py-2 hover:bg-slate-50 text-rose-600">↩ Logout</button>
             </div>
           </>
@@ -202,6 +209,7 @@ function Topbar({ admin, onLogout }) {
       </div>
       </div>
       <ChangePasswordModal open={pwd} onClose={() => setPwd(false)} />
+      <TwoStepModal open={mfa} onClose={() => setMfa(false)} admin={admin} onChanged={refresh} />
     </header>
   );
 }
@@ -211,8 +219,8 @@ export default function AdminLayout() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  function onLogout() {
-    logout();
+  async function onLogout() {
+    await logout();
     toast.info('Logged out');
     navigate('/login', { replace: true });
   }

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import agentApi, { apiError } from '../lib/agentApi';
 import { useToast } from './Toast';
 import SearchBar from './SearchBar';
+import { safeHref } from '../lib/safeHref';
 
 const ICON = { pdf: '📕', image: '🖼️', video: '🎬', doc: '📄', link: '🔗' };
 
@@ -35,7 +36,7 @@ export default function ResourceBrowser({ kind, heading, sub }) {
         : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {rows.map(r => (
-              <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="block bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition">
+              <a key={r.id} href={safeHref(r.url)} target="_blank" rel="noreferrer" className="block bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition">
                 {r.thumbnailUrl ? <img src={r.thumbnailUrl} alt="" className="w-full h-36 object-cover" /> : <div className="w-full h-36 bg-slate-100 grid place-items-center text-4xl">{ICON[r.fileType] || '📄'}</div>}
                 <div className="p-4">
                   <div className="flex items-center justify-between">

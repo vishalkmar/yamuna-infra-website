@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useCallback, useState } from 'react';
+import React, { createContext, useContext, useCallback, useMemo, useState } from 'react';
 
 // Global toast notifications. Wrap the app in <ToastProvider> and call
 // useToast() → { success, error, info } anywhere.
@@ -28,11 +28,13 @@ export function ToastProvider({ children }) {
     [remove],
   );
 
-  const api = {
+  // Stable object: pages list `toast` in effect/callback deps, so a new object
+  // every render made an error toast re-trigger the load that failed (loop).
+  const api = useMemo(() => ({
     success: m => push('success', m),
     error: m => push('error', m),
     info: m => push('info', m),
-  };
+  }), [push]);
 
   return (
     <ToastContext.Provider value={api}>

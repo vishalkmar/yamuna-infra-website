@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Field, inputClass } from './FormModal';
 import ImageUploader from './ImageUploader';
 import { fmtDateTime } from '../lib/format';
+import { safeHref } from '../lib/safeHref';
 
 // Notes + documents drawer for a lead (Module 2.8). Parent supplies data +
 // handlers bound to admin `api` or agent `agentApi`.
@@ -79,7 +80,7 @@ export default function LeadActivityModal({ open, title = 'Notes & files', notes
                           <div className="text-sm font-medium text-slate-800 truncate">{d.label || 'Document'}</div>
                           <div className="text-xs text-slate-400">{fmtDateTime(d.createdAt)} · {d.byName || d.byType}</div>
                         </div>
-                        <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
+                        <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
                         <button onClick={() => onDeleteDoc(d)} className="text-rose-600 text-xs font-semibold hover:underline shrink-0">Delete</button>
                       </div>
                     ))}

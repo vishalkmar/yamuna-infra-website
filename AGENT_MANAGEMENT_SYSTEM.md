@@ -385,7 +385,7 @@ POST /api/agent/auth/change-password   requireAgent
   (`AdminShell`/`AgentShell`) so admin + agent contexts are isolated. Agent
   routes: `/agent/login`, `/agent/register`, `/agent` (protected dashboard).
 
-**Seed login (test):** `agent@yamunainfra.com` / `Admin@123` (Gold tier, active).
+**Seed login (test):** credentials removed from the repo — the seeded test agent must be disabled or its password changed in production.
 Change after first login.
 
 **To finish 1.1 (run on a deps/DB machine):**

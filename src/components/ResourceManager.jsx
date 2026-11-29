@@ -8,6 +8,7 @@ import StatusBadge from './StatusBadge';
 import ConfirmDialog from './ConfirmDialog';
 import FormModal, { Field, inputClass } from './FormModal';
 import ImageUploader from './ImageUploader';
+import { safeHref } from '../lib/safeHref';
 
 const FILE_TYPES = ['pdf', 'image', 'video', 'doc', 'link'];
 const empty = { category: '', title: '', description: '', url: '', fileType: 'pdf', thumbnailUrl: '', isActive: true, sortOrder: 0 };
@@ -74,7 +75,7 @@ export default function ResourceManager({ kind, title, subtitle }) {
       ),
     },
     { key: 'fileType', header: 'Type', render: r => r.fileType },
-    { key: 'url', header: 'File', render: r => <a href={r.url} target="_blank" rel="noreferrer" className="text-brand-primary hover:underline text-sm">Open</a> },
+    { key: 'url', header: 'File', render: r => <a href={safeHref(r.url)} target="_blank" rel="noreferrer" className="text-brand-primary hover:underline text-sm">Open</a> },
     { key: 'isActive', header: 'Active', render: r => <StatusBadge status={r.isActive ? 'active' : 'inactive'}>{r.isActive ? 'Yes' : 'No'}</StatusBadge> },
   ];
 

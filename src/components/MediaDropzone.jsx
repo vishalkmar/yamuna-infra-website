@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { uploadImage, uploadVideo } from '../lib/cloudinary';
 import { recordMedia } from '../lib/media';
+import { safeHref } from '../lib/safeHref';
 
 // Drag-drop / click to upload several images & videos at once, or paste a
 // link (image URL, mp4 URL, YouTube link). Calls onAdd([{ type, url, caption }]).
@@ -24,7 +25,7 @@ export function MediaTile({ m, onRemove, size = 'h-28' }) {
     <div className={`relative ${size} rounded-lg overflow-hidden bg-slate-100 border border-slate-200 group`}>
       {thumb ? <img src={thumb} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full grid place-items-center text-3xl">🎬</div>}
       {m.type === 'video' && (
-        <a href={m.url} target="_blank" rel="noreferrer" className="absolute inset-0 grid place-items-center bg-black/25">
+        <a href={safeHref(m.url)} target="_blank" rel="noreferrer" className="absolute inset-0 grid place-items-center bg-black/25">
           <span className="w-10 h-10 rounded-full bg-white/90 grid place-items-center text-slate-800">▶</span>
         </a>
       )}

@@ -7,6 +7,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import FormModal, { Field, inputClass } from '../../components/FormModal';
 import ImageUploader from '../../components/ImageUploader';
 import { fmtDate } from '../../lib/format';
+import { safeHref } from '../../lib/safeHref';
 
 const DOC_TYPES = [
   { value: 'pan', label: 'PAN card' },
@@ -95,7 +96,7 @@ export default function AgentKyc() {
                   <div className="text-xs text-slate-400 truncate">{d.label || ''} · {fmtDate(d.createdAt)}</div>
                   {d.rejectReason && <div className="text-xs text-rose-600">Reason: {d.rejectReason}</div>}
                 </div>
-                <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
+                <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary text-sm font-semibold hover:underline shrink-0">View</a>
                 {d.status === 'pending' && <button onClick={() => setDelTarget(d)} className="text-rose-600 text-sm font-semibold hover:underline shrink-0">Remove</button>}
               </div>
             ))}

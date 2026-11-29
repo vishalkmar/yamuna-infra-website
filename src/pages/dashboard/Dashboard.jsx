@@ -62,6 +62,20 @@ function Module({ n, icon, title, accent, stats, to, onOpen, extra }) {
   );
 }
 
+function fromOverview(o) {
+  const z = { scheduled: 0, collected: 0, outstanding: 0, collectionPct: 0, collectedThisMonth: 0, paymentsThisMonth: 0, overdueAmount: 0, overdueCount: 0, overdueResidents: 0, due7Amount: 0, due7Count: 0 };
+  return {
+    partial: true,
+    residents: { total: o.residents || 0, active: o.activeResidents || 0, new30: o.newResidents || 0, kycPending: o.kycPending || 0 },
+    property: { properties: 0, owners: 0, installments: 0, paidInstallments: 0 }, money: z,
+    dockets: { docs: 0, withDocket: 0, owners: 0, missing: 0 }, site: { projects: 0, posts30: 0, media: 0 },
+    support: { unread: 0, chats: 0, today: 0 }, sos: { open: o.openSos || 0, last30: 0 }, ai: { questions7: 0, users7: 0, sources: 0 },
+    comms: { today: 0, emails30: 0, failed30: 0 },
+    services: { providers: o.providers || 0, doctors: o.doctors || 0, categories: 0, appCollected30: o.revenue || 0, appPaid30: 0, appFailed30: 0, bookings30: [], bookingsTotal30: (o.ordersInRange || 0) + (o.ridesInRange || 0) },
+    upcoming: [], latestPaid: [], activity: [],
+  };
+}
+
 export default function Dashboard() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -72,7 +86,15 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/admin/stats/command-center', { timeout: 60000 });
+      let data;
+      try {
+        ({ data } = await api.get('/admin/stats/command-center', { timeout: 60000 }));
+      } catch (e) {
+        if (e?.response?.status !== 404) throw e;
+        // Backend not updated yet → build what we can from the older endpoint.
+        const o = (await api.get('/admin/stats/overview', { params: { range: '30d' } })).data.data;
+        data = { data: fromOverview(o) };
+      }
       setD(data.data); setFeed(data.data.activity || []);
     } catch (e) { toast.error(apiError(e, 'Could not load dashboard')); } finally { setLoading(false); }
   }, [toast]);
@@ -96,6 +118,11 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {d.partial && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Showing basic numbers only — deploy the latest backend to see the full command center (money, dues, dockets, chat, AI…).
+        </div>
+      )}
       {/* Hero */}
       <section className="relative overflow-hidden rounded-2xl text-white p-6 md:p-7 shadow-lg"
         style={{ background: 'linear-gradient(135deg, #0F2557 0%, #1E3A78 55%, #2B4D93 100%)' }}>

@@ -12,6 +12,7 @@ import {
   PagedTable, Pill, Chips,
 } from '../../components/Dash';
 import { presetRange, inRange, groupBy, series, pct, shortDate, exportCsv, matchText, uniq, todayIST, daysBetween } from '../../lib/dash';
+import { safeHref } from '../../lib/safeHref';
 
 const D = { preset: '', from: '', to: '' };
 const FILTERS = {
@@ -200,7 +201,7 @@ export default function BookingDockets() {
     { key: 'storage', header: 'Storage', render: d => <Pill tone={STORAGE[d.storage]?.tone}>{STORAGE[d.storage]?.label}</Pill> },
     { key: 'open', header: '', noSort: true, render: d => (
       <div className="flex gap-3 justify-end whitespace-nowrap">
-        <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
+        <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
         <button onClick={() => setManage(resById.get(d.userId) || { id: d.userId, name: d.residentName })} className="text-slate-600 font-semibold hover:underline">Manage</button>
       </div>
     ) },
@@ -353,7 +354,7 @@ function DocketManager({ resident, onClose, onChanged }) {
                       <div className="text-xs text-slate-400">{fmtDate(d.createdAt)}</div>
                     </div>
                     <div className="flex gap-3 text-xs">
-                      <a href={d.url} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
+                      <a href={safeHref(d.url)} target="_blank" rel="noreferrer" className="text-brand-primary font-semibold hover:underline">Open</a>
                       <button type="button" onClick={() => setDel(d)} className="text-rose-600 font-semibold hover:underline">Delete</button>
                     </div>
                   </div>
