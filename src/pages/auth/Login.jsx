@@ -30,6 +30,7 @@ export default function Login() {
     try {
       const r = await login(email.trim(), password);
       setPassword(''); // don't keep it in memory longer than needed
+      if (r.mfaRequired === false) { toast.success('Welcome back!'); navigate(safeFrom(location.state?.from), { replace: true }); return; }
       setStep({ challenge: r.challenge, method: r.method });
       setUseEmail(r.method === 'email');
     } catch (err) {

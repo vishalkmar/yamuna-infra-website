@@ -37,8 +37,13 @@ export function AuthProvider({ children }) {
   // Step 1: password. Returns which second factor the server wants.
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/admin/auth/login', { email, password });
-    return data.data; // { mfaRequired, method, challenge }
-  }, []);
+    if (data.data.mfaRequired === false) {
+      // No second factor turned on: signed in straight away.
+      setSession('admin', { token: data.data.token, csrfToken: data.data.csrfToken });
+      await loadMe();
+    }
+    return data.data; // { mfaRequired, method?, challenge? }
+  }, [loadMe]);
 
   // Step 2: the emailed code or the authenticator-app code.
   const verify = useCallback(async (challenge, code, method) => {
