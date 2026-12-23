@@ -87,7 +87,7 @@ export default function ResidentActions({ user, onSent }) {
 // Everything the office did on this resident: who, when, what.
 const WHAT = [
   [/^users\/\d+\/properties/, 'DELETE', 'Removed a property'], [/^users\/\d+\/properties/, 'PUT', 'Edited a property'], [/^users\/\d+\/properties/, 'POST', 'Added a property'],
-  [/^users\/\d+\/email/, null, 'Sent an email'], [/^users\/\d+\/send-welcome/, null, 'Re-sent the account summary'],
+  [/^users\/\d+\/email/, null, 'Sent an email'], [/^users\/\d+\/send-welcome/, null, 'Re-sent the account summary'], [/^users\/\d+\/send-credentials/, null, 'Sent new app login details'],
   [/^users\/\d+\/kyc/, null, 'Reviewed KYC'], [/^users\/\d+\/status/, null, 'Changed account status'], [/^users\/\d+\/notes/, null, 'Updated admin notes'],
   [/^users$/, 'POST', 'Created the resident'], [/^users$/, 'PUT', 'Edited the profile'], [/^users$/, 'DELETE', 'Deleted the resident'],
   [/^payment-plan\/installment\/pay/, null, 'Marked an installment paid'], [/^payment-plan\/installment\/unpay/, null, 'Marked an installment unpaid'],

@@ -72,6 +72,17 @@ export default function UserDetail() {
     } catch (e) { toast.error(apiError(e, 'Could not send')); } finally { setWelcomeBusy(false); }
   };
 
+  // New temporary app password, emailed to the resident (must change on first login).
+  const [credBusy, setCredBusy] = useState(false);
+  const sendCredentials = async () => {
+    if (!window.confirm('Email this resident a new temporary app password? Their old password and fingerprint sign-in will stop working.')) return;
+    setCredBusy(true);
+    try {
+      const { data } = await api.post(`/admin/users/${id}/send-credentials`, {}, { timeout: 60000 });
+      if (data.data?.sent) toast.success(data.message || 'Login details sent'); else toast.error(data.message || 'The email could not be sent');
+    } catch (e) { toast.error(apiError(e, 'Could not send')); } finally { setCredBusy(false); }
+  };
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -524,6 +535,9 @@ export default function UserDetail() {
             <p className="text-sm text-slate-600">Everything sent to this resident — welcome pack, payment receipts, due reminders, dockets — with the exact PDFs they received.</p>
             <button onClick={sendWelcome} disabled={welcomeBusy} className="px-3 py-1.5 rounded-lg bg-brand-primary text-white text-sm font-semibold disabled:opacity-50">
               {welcomeBusy ? 'Sending…' : '✉️ Send account summary again'}
+            </button>
+            <button onClick={sendCredentials} disabled={credBusy} className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold disabled:opacity-50">
+              {credBusy ? 'Sending…' : '🔑 Send app login details'}
             </button>
           </div>
           <CommsLog key={commsKey} userId={id} compact />
